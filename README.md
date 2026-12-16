@@ -40,7 +40,7 @@ With Flask/Django/FastAPI, call `trazeiq.capture_exception()` in your error hand
 
 | Symbol | Purpose |
 |---|---|
-| `init(api_key, endpoint?, environment?, service?, default_metadata?, timeout_seconds?=2.0, enabled?=True)` | Configure. Raises only when `api_key` is missing. |
+| `init(api_key, endpoint?, environment?, service?, release?, default_metadata?, timeout_seconds?=2.0, enabled?=True)` | Configure. Without `release`, detects `TRAZEIQ_RELEASE` / `RELEASE`. Raises only when `api_key` is missing. |
 | `capture_message(message, **opts)` | Send a string event. Empty messages are no-ops. |
 | `capture_exception(exc=None, **opts)` | Send the active (or given) exception with formatted traceback. No-op outside a handler when omitted. |
 | `wrap(**opts)` | Decorator: reports exceptions, then re-raises. |
@@ -49,7 +49,7 @@ With Flask/Django/FastAPI, call `trazeiq.capture_exception()` in your error hand
 | `flush()` | No-op (sends are immediate), kept for API compatibility. |
 | `close()` | Disable the client; captures become no-ops. |
 
-Per-event `opts`: `level` (`fatal|error|warning|info|debug`, default `error`), `environment`, `service`, `endpoint`, `request_method`, `user_id`, `ip_address`, `metadata` (dict), `breadcrumbs` (list), `stacktrace`.
+Per-event `opts`: `level` (`fatal|error|warning|info|debug`, default `error`), `environment`, `service`, `release`, `endpoint`, `request_method`, `user_id`, `ip_address`, `metadata` (dict), `breadcrumbs` (list), `frames` (list of `{filename, function?, lineno?, in_app?}`), `stacktrace`.
 
 ## Guarantees
 

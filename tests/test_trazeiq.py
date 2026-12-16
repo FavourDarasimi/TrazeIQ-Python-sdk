@@ -135,6 +135,48 @@ class SdkTests(unittest.TestCase):
             failing()
         self.assertEqual(len(_Handler.requests), 1)
 
+    def test_release_stamped_on_events(self):
+        trazeiq.init(
+            api_key="test-key",
+            endpoint=self.base,
+            release="v1.4.2",
+        )
+        trazeiq.capture_message("deploy error")
+        req = _Handler.requests[0]
+        payload = json.loads(req["body"])
+        self.assertEqual(payload["release"], "v1.4.2")
+
+    def test_frames_are_sent_on_events(self):
+        trazeiq.init(api_key="test-key", endpoint=self.base)
+        frames = [
+            {
+                "filename": "app/checkout.py",
+                "function": "pay",
+                "lineno": 42,
+                "in_app": True,
+            }
+        ]
+        trazeiq.capture_message("frame boom", frames=frames)
+        req = _Handler.requests[0]
+        payload = json.loads(req["body"])
+        self.assertEqual(payload["frames"], frames)
+
+    def test_record_deployment_success(self):
+        trazeiq.init(api_key="test-key", endpoint=self.base)
+        res = trazeiq.record_deployment(
+            release="v1.4.2",
+            commit_sha="4f81b37",
+            commit_message="feat: new checkout",
+        )
+        self.assertTrue(res)
+        self.assertEqual(len(_Handler.requests), 1)
+        req = _Handler.requests[0]
+        self.assertEqual(req["path"], "/api/v1/deployments/")
+        payload = json.loads(req["body"])
+        self.assertEqual(payload["release"], "v1.4.2")
+        self.assertEqual(payload["commit_sha"], "4f81b37")
+
+
 
 if __name__ == "__main__":
     unittest.main()
